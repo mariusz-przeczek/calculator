@@ -562,6 +562,50 @@ class CalculatorViewModelTest {
         assertEquals("π+", vm.uiState.display)
     }
 
+    @Test
+    fun digitAfterPi_isIgnored() {
+        val vm = CalculatorViewModel()
+        vm.type("π5")
+        assertEquals("π", vm.uiState.display)
+    }
+
+    @Test
+    fun dotAfterPi_isIgnored() {
+        val vm = CalculatorViewModel()
+        vm.type("π.")
+        assertEquals("π", vm.uiState.display)
+    }
+
+    @Test
+    fun twoPowerBracketThenPoint_shownCorrectly() {
+        val vm = CalculatorViewModel()
+        vm.type("2^(")
+        assertEquals("2^(", vm.uiState.display)
+        vm.onDecimal()
+        assertEquals("2^(0.", vm.uiState.display)
+    }
+
+    @Test
+    fun twoPowerMinusThenPlus_plusIsIgnored() {
+        val vm = CalculatorViewModel()
+        vm.type("2^-+")
+        assertEquals("2^-", vm.uiState.display)
+    }
+
+    @Test
+    fun twoPlusSquareThenOperator_operatorIgnored() {
+        val vm = CalculatorViewModel()
+        vm.type("2+√×")
+        assertEquals("2+√", vm.uiState.display)
+    }
+
+    @Test
+    fun piInBrackets_isShownCorrectly() {
+        val vm = CalculatorViewModel()
+        vm.type("(π)")
+        assertEquals("(π)", vm.uiState.display)
+    }
+
     // --- Calc mode ---
     @Test
     fun clearingDisplay_doesNotChangeMode() {
