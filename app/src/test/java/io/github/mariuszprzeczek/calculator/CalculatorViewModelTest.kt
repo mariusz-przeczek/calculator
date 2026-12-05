@@ -6,7 +6,7 @@ import org.junit.Test
 
 private fun CalculatorViewModel.type(n: String) =
     n.forEach {
-        when(it) {
+        when (it) {
             in '0'..'9' -> onDigit(it.digitToInt())
             'π' -> onPi()
             '.' -> onDecimal()
@@ -45,16 +45,16 @@ class CalculatorViewModelTest {
     @Test
     fun sixteenDigits_keepsFifteen() {
         val vm = CalculatorViewModel()
-        repeat(16) { vm.onDigit(9)}
+        repeat(16) { vm.onDigit(9) }
         assertEquals("9".repeat(15), vm.uiState.display)
     }
 
     @Test
     fun limitsPerNumber_workCorrectly() {
         val vm = CalculatorViewModel()
-        repeat(16) { vm.onDigit(9)}
+        repeat(16) { vm.onDigit(9) }
         vm.type("+1")
-        assertEquals("9".repeat(15)+"+1", vm.uiState.display)
+        assertEquals("9".repeat(15) + "+1", vm.uiState.display)
     }
 
     // --- Operators ---
@@ -179,7 +179,7 @@ class CalculatorViewModelTest {
     }
 
     @Test
-    fun twoPlusThreeTimesFour_isFourteen(){
+    fun twoPlusThreeTimesFour_isFourteen() {
         val vm = CalculatorViewModel()
         vm.type("2+3×4")
         vm.onEquals()
@@ -586,6 +586,13 @@ class CalculatorViewModelTest {
     }
 
     @Test
+    fun twoPowerThenPoint_shownCorrectly() {
+        val vm = CalculatorViewModel()
+        vm.type("2^.")
+        assertEquals("2^0.", vm.uiState.display)
+    }
+
+    @Test
     fun twoPowerMinusThenPlus_plusIsIgnored() {
         val vm = CalculatorViewModel()
         vm.type("2^-+")
@@ -593,7 +600,7 @@ class CalculatorViewModelTest {
     }
 
     @Test
-    fun twoPlusSquareThenOperator_operatorIgnored() {
+    fun twoPlusSquareRootThenOperator_operatorIgnored() {
         val vm = CalculatorViewModel()
         vm.type("2+√×")
         assertEquals("2+√", vm.uiState.display)

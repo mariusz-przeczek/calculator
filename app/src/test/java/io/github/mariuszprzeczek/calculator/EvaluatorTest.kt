@@ -1,7 +1,9 @@
 package io.github.mariuszprzeczek.calculator
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.Assert.*
 import kotlin.math.PI
 
 class EvaluatorTest {
@@ -125,6 +127,6 @@ class EvaluatorTest {
     // --- PI ---
     @Test
     fun twoTimesPI() {
-        assertEquals(2* PI, calculate("2×π"), 1e-9)
+        assertEquals(2 * PI, calculate("2×π"), 1e-9)
     }
 }

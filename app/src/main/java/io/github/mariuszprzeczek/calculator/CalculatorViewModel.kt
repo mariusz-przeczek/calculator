@@ -1,6 +1,5 @@
 package io.github.mariuszprzeczek.calculator
 
-import android.util.Log.d
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -125,8 +124,9 @@ class CalculatorViewModel : ViewModel() {
             return
         }
         val last = uiState.expression.lastOrNull()
-        if (last != null && (last  in ".)π" || last.isDigit())) return
-        val base = if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
+        if (last != null && (last in ".)π" || last.isDigit())) return
+        val base =
+            if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
         setExpression("$base√")
     }
 
@@ -136,8 +136,9 @@ class CalculatorViewModel : ViewModel() {
             return
         }
         val last = uiState.expression.lastOrNull()
-        if (last != null && (last  in ".)π" || last.isDigit())) return
-        val base = if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
+        if (last != null && (last in ".)π" || last.isDigit())) return
+        val base =
+            if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
         setExpression(base + "π")
     }
 

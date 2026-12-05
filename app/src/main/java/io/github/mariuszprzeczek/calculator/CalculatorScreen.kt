@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +69,7 @@ fun CalculatorDisplay(
                 maxLines = 1
             )
         }
-        if (state.scientific){
+        if (state.scientific) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CalcButton("π", onPi, color = MaterialTheme.colorScheme.secondary)
                 Spacer(modifier = Modifier.weight(1f))
@@ -105,7 +104,11 @@ fun CalculatorDisplay(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CalcButton(".", onDecimal, color = MaterialTheme.colorScheme.secondary)
             CalcButton("0", { onDigit(0) })
-            CalcButton("SCI", onToggleMode, if (state.scientific) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary )
+            CalcButton(
+                "SCI",
+                onToggleMode,
+                if (state.scientific) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary
+            )
             CalcButton("=", onEquals, color = MaterialTheme.colorScheme.tertiary)
         }
     }
@@ -148,7 +151,11 @@ fun RowScope.CalcButton(
 fun CalculatorScreenPreview() {
     CalculatorTheme {
         CalculatorDisplay(
-            state = CalculatorUiState(expression = "1234567890+1", result = "1234567891", scientific = true),
+            state = CalculatorUiState(
+                expression = "1234567890+1",
+                result = "1234567891",
+                scientific = true
+            ),
             onDigit = {},
             onOperator = {},
             onEquals = {},
