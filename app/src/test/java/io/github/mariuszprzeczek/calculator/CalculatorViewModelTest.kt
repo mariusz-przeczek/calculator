@@ -1,14 +1,17 @@
 package io.github.mariuszprzeczek.calculator
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private fun CalculatorViewModel.type(n: String) =
     n.forEach {
         when(it) {
             in '0'..'9' -> onDigit(it.digitToInt())
+            'π' -> onPi()
             '.' -> onDecimal()
-            in "+-×÷" -> onOperator(it)
+            in "+-×÷^" -> onOperator(it)
+            '√' -> onSqrt()
             '(' -> onOpenBracket()
             ')' -> onCloseBracket()
             else -> error("type() can't press '$it'")
@@ -522,5 +525,50 @@ class CalculatorViewModelTest {
         val vm = CalculatorViewModel()
         vm.type("-5+2")
         assertEquals("-3", vm.uiState.result)
+    }
+
+    // --- Power, Root and PI ---
+    @Test
+    fun rootResult_showsCorrectly() {
+        val vm = CalculatorViewModel()
+        vm.type("√9")
+        assertEquals("√9", vm.uiState.display)
+        assertEquals("3", vm.uiState.result)
+        vm.type("√")
+        assertEquals("3", vm.uiState.result)
+        vm.type("^")
+        assertEquals("3", vm.uiState.result)
+    }
+
+    @Test
+    fun twoToPowerOfMinusOne_isZeroPointFive() {
+        val vm = CalculatorViewModel()
+        vm.type("2^-1")
+        vm.onEquals()
+        assertEquals("0.5", vm.uiState.display)
+    }
+
+    @Test
+    fun piAfterNumber_isIgnored() {
+        val vm = CalculatorViewModel()
+        vm.type("5π")
+        assertEquals("5", vm.uiState.display)
+    }
+
+    @Test
+    fun operatorsAfterPi_areAllowed() {
+        val vm = CalculatorViewModel()
+        vm.type("π+")
+        assertEquals("π+", vm.uiState.display)
+    }
+
+    // --- Calc mode ---
+    @Test
+    fun clearingDisplay_doesNotChangeMode() {
+        val vm = CalculatorViewModel()
+        vm.onToggleMode()
+        vm.onDigit(5)
+        vm.onClear()
+        assertTrue(vm.uiState.scientific)
     }
 }
