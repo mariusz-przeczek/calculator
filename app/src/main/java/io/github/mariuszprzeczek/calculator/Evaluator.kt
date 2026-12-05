@@ -1,5 +1,8 @@
 package io.github.mariuszprzeczek.calculator
 
+import kotlin.math.pow
+import kotlin.math.sqrt
+
 fun calculate(text: String): Double = Evaluator(tokenize(text)).evaluate()
 
 class Evaluator(private val tokens: List<Token>) {
@@ -18,12 +21,12 @@ class Evaluator(private val tokens: List<Token>) {
     }
 
     private fun term(): Double {
-        var value = factor()
+        var value = power()
         while (pos < tokens.size) {
             val t = tokens[pos]
             if (t !is Token.Operator || t.symbol !in "×÷") break
             pos++
-            val right = factor()
+            val right = power()
             value = if (t.symbol == '×') value * right else value / right
         }
         return value
@@ -33,7 +36,8 @@ class Evaluator(private val tokens: List<Token>) {
         val t = tokens.getOrNull(pos++) ?: error("Unexpected end")
         return when (t) {
             is Token.Number -> t.value
-            Token.Operator('-') -> -(factor())
+            Token.Operator('-') -> -(power())
+            Token.Operator('√') -> sqrt(power())
             Token.OpenBracket -> {
                 val inside = expression()
                 if (tokens.getOrNull(pos++) != Token.CloseBracket) error("Missing )")
@@ -42,6 +46,15 @@ class Evaluator(private val tokens: List<Token>) {
 
             else -> error("Unexpected $t")
         }
+    }
+
+    private fun power(): Double {
+        val base = factor()
+        val t = tokens.getOrNull(pos)
+        if (t != Token.Operator('^')) return base
+        pos++
+        val exponent = power()
+        return base.pow(exponent)
     }
 
     fun evaluate(): Double {

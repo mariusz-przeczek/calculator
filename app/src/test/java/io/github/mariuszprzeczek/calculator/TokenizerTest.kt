@@ -2,7 +2,9 @@ package io.github.mariuszprzeczek.calculator
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
 
 class TokenizerTest {
     // --- Numbers ---
@@ -82,5 +84,12 @@ class TokenizerTest {
     fun twoWithDot_givesTwoPointZero() {
         val expected: List<Token> = listOf(Token.Number(2.0))
         assertEquals(expected, tokenize("2."))
+    }
+
+    // --- PI ---
+    @Test
+    fun singlePI_givesSingleNumberToken() {
+        val expected: List<Token> = tokenize("π")
+        assertTrue(expected.size == 1 && expected.firstOrNull() == Token.Number(PI))
     }
 }

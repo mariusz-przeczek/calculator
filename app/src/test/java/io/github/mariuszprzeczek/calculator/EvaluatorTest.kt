@@ -2,6 +2,7 @@ package io.github.mariuszprzeczek.calculator
 
 import org.junit.Test
 import org.junit.Assert.*
+import kotlin.math.PI
 
 class EvaluatorTest {
     // --- Order of operations ---
@@ -96,5 +97,34 @@ class EvaluatorTest {
     @Test
     fun minusTwoInBracketsTimesMinusFourInBrackets_givesEight() {
         assertEquals(8.0, calculate("(-2)×(-4)"), 0.0)
+    }
+
+    // --- Powers and Roots ---
+    @Test
+    fun multiplePowers_readRightToLeft() {
+        assertEquals(512.0, calculate("2^3^2"), 0.0)
+    }
+
+    @Test
+    fun power_calculatedBeforeMultiplication() {
+        assertEquals(18.0, calculate("2×3^2"), 0.0)
+    }
+
+    @Test
+    fun powersOfNegativeNumbers_withAndWithoutBrackets() {
+        assertEquals(-4.0, calculate("-2^2"), 0.0)
+        assertEquals(4.0, calculate("(-2)^2"), 0.0)
+    }
+
+    @Test
+    fun squareRoots_withAndWithoutBrackets() {
+        assertEquals(13.0, calculate("√16+9"), 0.0)
+        assertEquals(5.0, calculate("√(16+9)"), 0.0)
+    }
+
+    // --- PI ---
+    @Test
+    fun twoTimesPI() {
+        assertEquals(2* PI, calculate("2×π"), 1e-9)
     }
 }
