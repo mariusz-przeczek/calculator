@@ -17,7 +17,7 @@ class CalculatorViewModel : ViewModel() {
             return
         }
         val last = uiState.expression.lastOrNull()
-        if (last == ')') return
+        if (last != null && last in ")π") return
         val current = uiState.expression.takeLastWhile { it.isDigit() || it == '.' }
         if (current.filter { it.isDigit() }.length >= 15) return
         val base = if (current == "0") uiState.expression.dropLast(1) else uiState.expression
@@ -30,12 +30,12 @@ class CalculatorViewModel : ViewModel() {
             setExpression("0.")
             return
         }
-        if (last in "+-×÷(") {
+        if (last in "+-×÷(√^") {
             setExpression(uiState.expression + "0.")
             return
         }
         val current = uiState.expression.takeLastWhile { it.isDigit() || it == '.' }
-        if (last == ')' || current.any { it == '.' }) return
+        if (last in ")π" || current.any { it == '.' }) return
         setExpression(uiState.expression + ".")
     }
 
@@ -46,7 +46,7 @@ class CalculatorViewModel : ViewModel() {
                 return
             } else return
         if (uiState.expression == "Error") return
-        if (last == '(') {
+        if (last in "(^√") {
             if (op == '-') {
                 setExpression(uiState.expression + op)
                 return
@@ -54,9 +54,9 @@ class CalculatorViewModel : ViewModel() {
         }
         val base = when {
             op == '-' && last == '-' -> return
-            op in "+×÷" && endsWithSign(uiState.expression) -> return
+            op in "+×÷^" && endsWithSign(uiState.expression) -> return
             op == '-' && last in "×÷" -> uiState.expression
-            last.isDigit() || last in ".)" -> uiState.expression
+            last.isDigit() || last in ".)π" -> uiState.expression
             else -> uiState.expression.dropLast(1)
         }
         setExpression(base + op)
@@ -68,13 +68,13 @@ class CalculatorViewModel : ViewModel() {
             return
         }
         val last = uiState.expression.lastOrNull()
-        if (last != null && last !in "+-×÷(") return
+        if (last != null && last !in "+-×÷(√^") return
         setExpression(uiState.expression + "(")
     }
 
     fun onCloseBracket() {
         val last = uiState.expression.lastOrNull() ?: return
-        if (last != ')' && last !in '0'..'9') return
+        if (last != ')' && last !in '0'..'9' && last != 'π') return
         val openBrackets = uiState.expression.count { it == '(' }
         val closedBrackets = uiState.expression.count { it == ')' }
         if (openBrackets - closedBrackets < 1) return
@@ -87,7 +87,11 @@ class CalculatorViewModel : ViewModel() {
         } catch (e: IllegalStateException) {
             return
         }
-        uiState = CalculatorUiState(expression = format(result), justEvaluated = true)
+        uiState = CalculatorUiState(
+            expression = format(result),
+            scientific = uiState.scientific,
+            justEvaluated = true
+        )
     }
 
     private fun format(result: Double): String = when {
@@ -102,7 +106,11 @@ class CalculatorViewModel : ViewModel() {
     }
 
     fun onClear() {
-        uiState = CalculatorUiState()
+        uiState = CalculatorUiState(scientific = uiState.scientific)
+    }
+
+    fun onToggleMode() {
+        uiState = uiState.copy(scientific = !uiState.scientific)
     }
 
     fun onBackspace() {
@@ -110,11 +118,35 @@ class CalculatorViewModel : ViewModel() {
         setExpression(uiState.expression.dropLast(1))
     }
 
+    fun onSqrt() {
+        if (uiState.justEvaluated) {
+            setExpression("√")
+            return
+        }
+        val last = uiState.expression.lastOrNull()
+        if (last != null && (last in ".)π" || last.isDigit())) return
+        val base =
+            if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
+        setExpression("$base√")
+    }
+
+    fun onPi() {
+        if (uiState.justEvaluated) {
+            setExpression("π")
+            return
+        }
+        val last = uiState.expression.lastOrNull()
+        if (last != null && (last in ".)π" || last.isDigit())) return
+        val base =
+            if (uiState.expression == "0") uiState.expression.dropLast(1) else uiState.expression
+        setExpression(base + "π")
+    }
+
     private fun preview(text: String): String {
         try {
-            if (text.none { it in "+-×÷" }) return ""
-            if (text.first() == '-' && text.count { it in "+-×÷" } == 1) return ""
-            var result = text.trimEnd('+', '-', '×', '÷', '(')
+            if (text.none { it in "+-×÷√^" }) return ""
+            if (text.first() == '-' && text.count { it in "+-×÷√" } == 1) return ""
+            var result = text.trimEnd('+', '-', '×', '÷', '(', '√', '^')
             val openBrackets = result.count { it == '(' }
             val closedBrackets = result.count { it == ')' }
             result += ")".repeat(openBrackets - closedBrackets)
@@ -126,12 +158,16 @@ class CalculatorViewModel : ViewModel() {
     }
 
     private fun setExpression(text: String) {
-        uiState = CalculatorUiState(expression = text, result = preview(text))
+        uiState = CalculatorUiState(
+            expression = text,
+            result = preview(text),
+            scientific = uiState.scientific
+        )
     }
 
     private fun endsWithSign(text: String): Boolean {
         if (text.lastOrNull() != '-') return false
         val before = text.dropLast(1).lastOrNull()
-        return before == null || before in "(×÷"
+        return before == null || before in "(×÷^√"
     }
 }

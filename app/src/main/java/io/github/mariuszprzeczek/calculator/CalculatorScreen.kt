@@ -35,6 +35,9 @@ fun CalculatorDisplay(
     onOpenBracket: () -> Unit,
     onCloseBracket: () -> Unit,
     onDecimal: () -> Unit,
+    onToggleMode: () -> Unit,
+    onSqrt: () -> Unit,
+    onPi: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -66,6 +69,14 @@ fun CalculatorDisplay(
                 maxLines = 1
             )
         }
+        if (state.scientific) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CalcButton("π", onPi, color = MaterialTheme.colorScheme.secondary)
+                Spacer(modifier = Modifier.weight(1f))
+                CalcButton("√", onSqrt, color = MaterialTheme.colorScheme.tertiary)
+                CalcButton("^", { onOperator('^') }, color = MaterialTheme.colorScheme.tertiary)
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CalcButton("C", onClear, color = MaterialTheme.colorScheme.secondary)
             CalcButton("(", onOpenBracket, color = MaterialTheme.colorScheme.secondary)
@@ -91,9 +102,13 @@ fun CalculatorDisplay(
             CalcButton("+", { onOperator('+') }, color = MaterialTheme.colorScheme.tertiary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CalcButton(".", onDecimal)
+            CalcButton(".", onDecimal, color = MaterialTheme.colorScheme.secondary)
             CalcButton("0", { onDigit(0) })
-            Spacer(modifier = Modifier.weight(1f))
+            CalcButton(
+                "SCI",
+                onToggleMode,
+                if (state.scientific) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary
+            )
             CalcButton("=", onEquals, color = MaterialTheme.colorScheme.tertiary)
         }
     }
@@ -111,6 +126,9 @@ fun CalculatorScreen(modifier: Modifier = Modifier, viewModel: CalculatorViewMod
         onOpenBracket = viewModel::onOpenBracket,
         onCloseBracket = viewModel::onCloseBracket,
         onDecimal = viewModel::onDecimal,
+        onToggleMode = viewModel::onToggleMode,
+        onSqrt = viewModel::onSqrt,
+        onPi = viewModel::onPi,
         modifier = modifier
     )
 }
@@ -125,7 +143,7 @@ fun RowScope.CalcButton(
             .weight(1f)
             .aspectRatio(1f),
         colors = ButtonDefaults.buttonColors(containerColor = color)
-    ) { Text(label, fontSize = 28.sp) }
+    ) { Text(label, fontSize = 22.sp) }
 }
 
 @Preview(showBackground = true)
@@ -133,7 +151,11 @@ fun RowScope.CalcButton(
 fun CalculatorScreenPreview() {
     CalculatorTheme {
         CalculatorDisplay(
-            state = CalculatorUiState(expression = "1234567890+1", result = "1234567891"),
+            state = CalculatorUiState(
+                expression = "1234567890+1",
+                result = "1234567891",
+                scientific = true
+            ),
             onDigit = {},
             onOperator = {},
             onEquals = {},
@@ -141,6 +163,9 @@ fun CalculatorScreenPreview() {
             onClear = {},
             onOpenBracket = {},
             onDecimal = {},
+            onToggleMode = {},
+            onSqrt = {},
+            onPi = {},
             onCloseBracket = {})
     }
 }
